@@ -272,64 +272,48 @@ int DrawArea::findPoint(const R2Point& t) const {
 }
 
 
-void DrawArea::plotFunc(QPainter* painter){
+void DrawArea::plotFunc(QPainter* painter) {
 
-    if(!parseSuccess) return;
+    if (!parseSuccess) return;
+
     double dy = ymax - ymin;
-    double y0 = ymin - 2.*dy;
-    double y1 = ymax + 2.*dy;
+    double y0 = ymin - 2. * dy;
+    double y1 = ymax + 2. * dy;
     double dx = 0.001;
     double x = xmin;
-    bool lineDef = true;
+
+    bool lineDef = false;
     QPainterPath path;
-    int feRes = feclearexcept(FE_ALL_EXCEPT);
-    fenv_t fenv;
-    feholdexcept(&fenv);
+
     double y = parser.evaluate(x);
-    if (
-       feRes == 0 &&
-       fetestexcept(
-           FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW
-       ) != 0
-    ){
-        lineDef = false;
-    }else{
-        path.moveTo(mapToPixels(R2Point(x,y)));
+
+    if (std::isfinite(y) && y0 <= y && y <= y1) {
+        path.moveTo(mapToPixels(R2Point(x, y)));
         lineDef = true;
     }
-    path.moveTo(mapToPixels(R2Point(x,y)));
-    lineDef = true;
-    while (x < xmax){
-        x+=dx;
-        bool ycorrect = true;
-        feRes = feclearexcept(FE_ALL_EXCEPT);
-        y = parser.evaluate(x);
-        if((
-           feRes == 0 && fetestexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW)
-                    ) != 0){
-            ycorrect =false;
-        }else{
-            ycorrect = (
-               y0 <= y && y<=y1
-            );
-        }
 
-        if(ycorrect){
-            if(lineDef){
-                path.lineTo((mapToPixels(R2Point(x,y))));
-            }else{
-                path.moveTo(mapToPixels(R2Point(x,y)));
+    while (x < xmax) {
+        x += dx;
+        y = parser.evaluate(x);
+
+        bool ycorrect = (
+            std::isfinite(y) &&
+            y0 <= y && y <= y1
+        );
+
+        if (ycorrect) {
+            if (lineDef) {
+                path.lineTo(mapToPixels(R2Point(x, y)));
+            } else {
+                path.moveTo(mapToPixels(R2Point(x, y)));
                 lineDef = true;
             }
-        }else{
+        } else {
             lineDef = false;
         }
-
     }
 
-
     painter->setBrush(Qt::NoBrush);
-    painter->setPen(QPen(Qt::blue,3));
+    painter->setPen(QPen(Qt::blue, 3));
     painter->drawPath(path);
 }
-
