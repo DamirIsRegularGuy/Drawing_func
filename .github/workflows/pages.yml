@@ -25,12 +25,12 @@ jobs:
         uses: mymindstorm/setup-emsdk@v14
         with:
           version: 3.1.56
-
+          
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: 6.8.3
-          host: linux
+          host: all_os
           target: wasm
           arch: wasm_singlethread
           cache: true
