@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "DrawArea.h"
 #include <QPainterPath>
-#include <cfenv>
+#include <cmath>
 
 DrawArea::DrawArea(QWidget *parent)
     : QWidget{parent},
